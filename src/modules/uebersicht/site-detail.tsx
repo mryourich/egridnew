@@ -1,17 +1,17 @@
 "use client";
 
-import { Archive, ArrowRight, CalendarRange, CheckSquare, ClipboardList, ClipboardPen, FileText, FolderOpen, HardHat, Package, Pencil, StickyNote, Trash2, TriangleAlert } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowRight, CalendarRange, ClipboardList, ClipboardPen, FileText, FolderOpen, HardHat, Package, Pencil, Trash2, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Due, Empty, PageHead, Prio, StatusBadge, useConfirm, Who } from "@/components/app/kit";
-import { Button } from "@/components/ui";
+import { Button, IconButton } from "@/components/ui";
 import { fmt, today } from "@/lib/date";
 import { fmtNum } from "@/lib/format";
-import { defectOpen, NOTE_COLORS, SITE_STATUS } from "@/lib/labels";
+import { defectOpen, SITE_STATUS } from "@/lib/labels";
 import { siteStats } from "@/lib/stats";
 import { personName, useStore } from "@/lib/store/store";
-import { cn } from "@/lib/utils";
+import { NotesBlock } from "@/modules/notizen/notes-block";
 import { useCreateSiteReport } from "@/modules/berichte/reports";
 import { SiteDialog } from "./site-dialog";
 
@@ -51,8 +51,8 @@ export function SiteDetail({ id }: { id: string }) {
     .filter((d) => defectOpen(d.status))
     .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"))
     .slice(0, 6);
-  const tasks = on(data.tasks)
-    .filter((x) => x.status !== "erledigt")
+  const points = on(data.points)
+    .filter((p) => p.type === "punkt" && p.status !== "erledigt")
     .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"))
     .slice(0, 6);
   const upcoming = on(data.entries)
@@ -60,7 +60,6 @@ export function SiteDetail({ id }: { id: string }) {
     .sort((a, b) => a.start.localeCompare(b.start))
     .slice(0, 6);
   const low = on(data.materials).filter((m) => m.qty < m.minQty);
-  const notes = on(data.notes).sort((a, b) => a.order - b.order).slice(0, 4);
   const team = [s.managerId, ...s.memberIds.filter((m) => m !== s.managerId)].filter((x) => data.people.some((p) => p.id === x));
 
   const archive = () => {
@@ -111,49 +110,28 @@ export function SiteDetail({ id }: { id: string }) {
             <Button variant="secondary" leftIcon={<Pencil size={14} />} onClick={() => setEditing(true)}>
               Bearbeiten
             </Button>
-            <Button variant="secondary" leftIcon={<Archive size={14} />} onClick={archive}>
-              {s.status === "archiviert" ? "Reaktivieren" : "Archivieren"}
-            </Button>
-            <Button variant="destructive" leftIcon={<Trash2 size={14} />} onClick={() => void drop()}>
-              Löschen
-            </Button>
+            <IconButton label={s.status === "archiviert" ? "Wieder aktiv setzen" : "Archivieren"} variant="default" onClick={archive}>
+              {s.status === "archiviert" ? <ArchiveRestore size={15} /> : <Archive size={15} />}
+            </IconButton>
+            <IconButton label="Baustelle löschen" variant="danger" onClick={() => void drop()}>
+              <Trash2 size={15} />
+            </IconButton>
           </>
         }
       />
 
-      <section className="kpis" aria-label="Kennzahlen der Baustelle">
-        <button type="button" className="kpi accent" onClick={() => open("/openpoints")}>
-          <span>Checkliste</span>
-          <strong>{st.progress} %</strong>
-          <small>
-            {st.pointsDone} von {st.points} Punkten erledigt
-          </small>
-        </button>
-        <button type="button" className={cn("kpi", st.defectsOpen && "signal")} onClick={() => open("/openpoints?ansicht=maengel")}>
-          <span>Offene Mängel</span>
-          <strong>{st.defectsOpen}</strong>
-          <small>{st.defectsHigh} hohe Priorität</small>
-        </button>
-        <button type="button" className={cn("kpi", st.tasksOver && "signal")} onClick={() => open("/aufgaben?filter=alle")}>
-          <span>Offene Aufgaben</span>
-          <strong>{st.tasksOpen}</strong>
-          <small>{st.tasksOver} überfällig</small>
-        </button>
-        <button type="button" className={cn("kpi", st.lowStock && "signal")} onClick={() => open("/material")}>
-          <span>Material unter Minimum</span>
-          <strong>{st.lowStock}</strong>
-          <small>{on(data.materials).length} Artikel im Bestand</small>
-        </button>
-      </section>
-
       <div className="detail-grid">
         <section className="panel">
           <div className="panel-head">
-            <h3>Stammdaten</h3>
+            <h3>Details</h3>
           </div>
           <dl className="facts">
-            <dt>Baustellen-Nr.</dt>
-            <dd>{s.number || "–"}</dd>
+            {s.number && (
+              <>
+                <dt>Nummer</dt>
+                <dd>{s.number}</dd>
+              </>
+            )}
             <dt>Auftraggeber</dt>
             <dd>{s.client || "–"}</dd>
             <dt>Adresse</dt>
@@ -174,18 +152,12 @@ export function SiteDetail({ id }: { id: string }) {
                 <dd style={{ whiteSpace: "pre-wrap" }}>{s.note}</dd>
               </>
             )}
-            <dt>Angelegt</dt>
-            <dd className="muted">
-              {personName(data, s.createdBy) || "–"}
-              {s.createdAt ? `, ${fmt(s.createdAt.slice(0, 10))}` : ""}
-            </dd>
           </dl>
         </section>
 
         <Block title="Offene Mängel" icon={<TriangleAlert size={14} />} more="Mängelliste" onMore={() => open("/openpoints?ansicht=maengel")} empty="Keine offenen Mängel.">
           {defects.map((d) => (
             <button type="button" key={d.id} onClick={() => open(`/openpoints?ansicht=maengel&mangel=${d.id}`)}>
-              <span className="muted nowrap">M-{String(d.no).padStart(3, "0")}</span>
               <span className="title">{d.title}</span>
               <Prio p={d.priority} />
               <Due due={d.due} />
@@ -193,12 +165,25 @@ export function SiteDetail({ id }: { id: string }) {
           ))}
         </Block>
 
-        <Block title="Offene Aufgaben" icon={<CheckSquare size={14} />} more="Aufgaben" onMore={() => open("/aufgaben?filter=alle")} empty="Keine offenen Aufgaben.">
-          {tasks.map((x) => (
-            <button type="button" key={x.id} onClick={() => open(`/aufgaben?aufgabe=${x.id}`)}>
-              <span className="title">{x.title}</span>
-              <Who id={x.ownerId} />
-              <Due due={x.due} />
+        <Block
+          title="Aufgaben"
+          icon={<ClipboardList size={14} />}
+          more={st.points ? `${st.pointsDone} von ${st.points} erledigt` : "Anlegen"}
+          onMore={() => open("/openpoints")}
+          empty="Keine offenen Aufgaben."
+          top={
+            st.points > 0 && (
+              <div className="progress block-progress">
+                <i style={{ width: `${st.progress}%` }} />
+              </div>
+            )
+          }
+        >
+          {points.map((p) => (
+            <button type="button" key={p.id} onClick={() => open(`/openpoints?punkt=${p.id}`)}>
+              <span className="title">{p.title}</span>
+              {p.assigneeIds[0] && <Who id={p.assigneeIds[0]} />}
+              <Due due={p.due} />
             </button>
           ))}
         </Block>
@@ -217,7 +202,8 @@ export function SiteDetail({ id }: { id: string }) {
           ))}
         </Block>
 
-        <Block title="Material unter Mindestbestand" icon={<Package size={14} />} more="Material" onMore={() => open("/material")} empty="Alle Artikel über dem Mindestbestand.">
+        {low.length > 0 && (
+        <Block title="Material nachbestellen" icon={<Package size={14} />} more="Material" onMore={() => open("/material")} empty="">
           {low.map((m) => (
             <button type="button" key={m.id} onClick={() => open(`/material?artikel=${m.id}`)}>
               <span className="title">{m.name}</span>
@@ -228,6 +214,7 @@ export function SiteDetail({ id }: { id: string }) {
             </button>
           ))}
         </Block>
+        )}
 
         <Block title="Berichte" icon={<FileText size={14} />} more="Alle Berichte" onMore={() => open("/berichte")} empty="Noch kein Bautagesbericht oder Regieschein.">
           {data.reports
@@ -243,43 +230,8 @@ export function SiteDetail({ id }: { id: string }) {
             ))}
         </Block>
 
-        <Block title="Notizen" icon={<StickyNote size={14} />} more="Notizen" onMore={() => open("/notizen")} empty="Keine Notizen zu dieser Baustelle.">
-          {notes.map((n) => (
-            <button type="button" key={n.id} onClick={() => open(`/notizen?notiz=${n.id}`)}>
-              <span className="swatch" style={{ background: NOTE_COLORS[n.color]?.edge }} />
-              <span className="title">{n.text}</span>
-            </button>
-          ))}
-        </Block>
+        <NotesBlock siteId={s.id} />
 
-        <section className="panel">
-          <div className="panel-head">
-            <h3>Checkliste</h3>
-            <span className="grow" />
-            <button type="button" className="more" onClick={() => open("/openpoints")}>
-              Öffnen <ArrowRight size={13} />
-            </button>
-          </div>
-          <div className="panel-body">
-            {st.points ? (
-              <>
-                <div className="progress" style={{ height: 8 }}>
-                  <i style={{ width: `${st.progress}%` }} />
-                </div>
-                <p className="muted" style={{ marginTop: 8 }}>
-                  {st.pointsDone} erledigt · {st.pointsOpen} offen
-                </p>
-              </>
-            ) : (
-              <p className="muted">
-                Noch keine Punkte.{" "}
-                <button type="button" className="link" onClick={() => open("/openpoints")}>
-                  <ClipboardList size={13} /> Checkliste anlegen
-                </button>
-              </p>
-            )}
-          </div>
-        </section>
       </div>
       {editing && <SiteDialog site={s} onClose={() => setEditing(false)} />}
       {report.dialog}
@@ -287,7 +239,7 @@ export function SiteDetail({ id }: { id: string }) {
   );
 }
 
-function Block({ title, icon, more, onMore, empty, children }: { title: string; icon: ReactNode; more: string; onMore: () => void; empty: string; children: ReactNode[] }) {
+function Block({ title, icon, more, onMore, empty, top, children }: { title: string; icon: ReactNode; more: string; onMore: () => void; empty: string; top?: ReactNode; children: ReactNode[] }) {
   return (
     <section className="panel">
       <div className="panel-head">
@@ -298,6 +250,7 @@ function Block({ title, icon, more, onMore, empty, children }: { title: string; 
           {more} <ArrowRight size={13} />
         </button>
       </div>
+      {top}
       {children.length ? <div className="list-rows">{children}</div> : <p className="panel-body muted">{empty}</p>}
     </section>
   );

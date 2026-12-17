@@ -1,36 +1,25 @@
 "use client";
 
-import { Download, Plus, RotateCcw, Trash2, Upload } from "lucide-react";
-import Link from "next/link";
+import { Download, RotateCcw, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { BlurInput, Field, Modal, useConfirm } from "@/components/app/kit";
-import { PositionSelect } from "@/components/app/position-select";
-import { LEAD_POSITIONS } from "@/lib/labels";
-import { Button, IconButton, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
+import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { DATA_VERSION } from "@/lib/store/seed";
-import { uid, useStore } from "@/lib/store/store";
-import type { Data, Person } from "@/lib/store/types";
+import { useStore } from "@/lib/store/store";
+import type { Data } from "@/lib/store/types";
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState("team");
+  const [tab, setTab] = useState("firma");
   return (
-    <Modal size="wide" title="Einstellungen" description="Betrieb, Mitarbeiter und Daten dieses Geräts" onClose={onClose}>
-      <Tabs defaultValue="team" value={tab} onValueChange={setTab}>
+    <Modal size="wide" title="Einstellungen" description="Firmendaten und Sicherung" onClose={onClose}>
+      <Tabs defaultValue="firma" value={tab} onValueChange={setTab}>
         <TabsList>
-          <TabsTrigger value="team">Mitarbeiter</TabsTrigger>
-          <TabsTrigger value="firma">Firmendaten</TabsTrigger>
-          <TabsTrigger value="module">Funktionen</TabsTrigger>
-          <TabsTrigger value="daten">Daten</TabsTrigger>
+          <TabsTrigger value="firma">Firma</TabsTrigger>
+          <TabsTrigger value="daten">Sicherung</TabsTrigger>
         </TabsList>
         <div style={{ marginTop: 16 }}>
-          <TabsContent value="team">
-            <People onDone={onClose} />
-          </TabsContent>
           <TabsContent value="firma">
             <Company />
-          </TabsContent>
-          <TabsContent value="module">
-            <Modules />
           </TabsContent>
           <TabsContent value="daten">
             <DataTab onDone={onClose} />
@@ -41,84 +30,13 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-function People({ onDone }: { onDone: () => void }) {
-  const { data, save, remove, notify } = useStore();
-  const ask = useConfirm();
-  const people = [...data.people].sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name, "de"));
-  const set = (p: Person, patch: Partial<Person>) => save("people", { ...p, ...patch });
-  const add = () => {
-    const id = uid();
-    save("people", { id, name: "Neuer Mitarbeiter", role: "Monteur", phone: "", active: true });
-    setTimeout(() => document.querySelector<HTMLInputElement>(`[data-person="${id}"]`)?.select(), 30);
-  };
-  const drop = async (p: Person) => {
-    if (p.id === data.meId) return notify("Der angemeldete Benutzer kann nicht gelöscht werden.", { tone: "error" });
-    if (await ask({ title: `${p.name} löschen?`, text: "Zuweisungen werden entfernt, Einträge im Kalender gelöscht. Wer nur pausiert, wird besser auf „inaktiv“ gestellt." })) {
-      remove("people", p.id);
-      notify(`${p.name} gelöscht`);
-    }
-  };
-  return (
-    <div className="settings-people">
-      <div className="toolbar" style={{ marginBottom: 8 }}>
-        <span className="muted">
-          {people.filter((p) => p.active).length} aktiv · Personalnummer, Adresse, SV-Nr. und Qualifikationen unter{" "}
-          <Link href="/stammdaten" onClick={onDone}>
-            Stammdaten
-          </Link>
-        </span>
-        <span className="grow" />
-        <Button size="sm" leftIcon={<Plus size={14} />} onClick={add}>
-          Mitarbeiter
-        </Button>
-      </div>
-      <div className="ui-table-wrap">
-        <table className="ui-table">
-          <thead>
-            <tr>
-              <th className="ui-table-head">Name</th>
-              <th className="ui-table-head">Funktion</th>
-              <th className="ui-table-head">Telefon</th>
-              <th className="ui-table-head">Aktiv</th>
-              <th className="ui-table-head" aria-label="Aktionen" />
-            </tr>
-          </thead>
-          <tbody>
-            {people.map((p) => (
-              <tr key={p.id} className="ui-table-row">
-                <td className="ui-table-cell">
-                  <BlurInput data-person={p.id} value={p.name} aria-label="Name" onSave={(v) => (v ? set(p, { name: v }) : notify("Name darf nicht leer sein", { tone: "error" }))} />
-                </td>
-                <td className="ui-table-cell">
-                  <PositionSelect value={p.role} aria-label="Funktion" onChange={(v) => set(p, { role: v, ...(LEAD_POSITIONS.includes(v) ? { lead: true } : {}) })} />
-                </td>
-                <td className="ui-table-cell">
-                  <BlurInput value={p.phone} aria-label="Telefon" type="tel" onSave={(v) => set(p, { phone: v })} />
-                </td>
-                <td className="ui-table-cell">
-                  <Switch checked={p.active} aria-label="Aktiv" disabled={p.id === data.meId} onChange={(e) => set(p, { active: e.target.checked })} />
-                </td>
-                <td className="ui-table-cell num">
-                  <IconButton label="Löschen" variant="danger" size="sm" onClick={() => void drop(p)}>
-                    <Trash2 size={14} />
-                  </IconButton>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
 function Company() {
   const { data, restore } = useStore();
   const w = data.workspace;
   const set = (patch: Partial<Data["workspace"]>) => restore({ ...data, workspace: { ...data.workspace, ...patch } });
   return (
     <div className="form-grid">
-      <p className="span-2 muted">Diese Angaben stehen auf Bautagesberichten, Regiescheinen und Arbeitsberichten (Firmenangaben nach § 14 UGB).</p>
+      <p className="span-2 muted">Diese Angaben stehen auf den Berichten.</p>
       <Field label="Firmenwortlaut" className="span-2">
         <BlurInput value={w.name} onSave={(v) => v && set({ name: v })} />
       </Field>
@@ -149,30 +67,6 @@ function Company() {
       <Field label="Website" className="span-2">
         <BlurInput value={w.web ?? ""} onSave={(v) => set({ web: v })} />
       </Field>
-    </div>
-  );
-}
-
-function Modules() {
-  const { data, restore } = useStore();
-  const w = data.workspace;
-  const set = (patch: Partial<Data["workspace"]>) => restore({ ...data, workspace: { ...data.workspace, ...patch } });
-  return (
-    <div className="form-grid">
-      <label className="check-row span-2">
-        <Switch checked={!!w.modules?.service} onChange={(e) => set({ modules: { ...w.modules, service: e.target.checked } })} />
-        <span>
-          <strong>Service & Kundendienst</strong>
-          <br />
-          <small className="muted">Kunden, Serviceaufträge, Disposition je Techniker, „Mein Tag“ am Tablet, Übernahmebestätigung mit Unterschrift</small>
-        </span>
-      </label>
-      {w.modules?.service && (
-        <Field label="Aufträge je Techniker und Tag (Richtwert)">
-          <BlurInput value={String(w.maxPerDay ?? 10)} inputMode="numeric" onSave={(v) => set({ maxPerDay: Math.max(1, Math.min(30, Number(v) || 10)) })} />
-        </Field>
-      )}
-      <p className="span-2 muted">Freigeben dürfen Mitarbeiter mit „Darf Berichte freigeben“ in den Stammdaten.</p>
     </div>
   );
 }
@@ -212,7 +106,7 @@ function DataTab({ onDone }: { onDone: () => void }) {
           <span className="title">
             <strong>Sicherung herunterladen</strong>
             <br />
-            <small className="muted">Alle Baustellen, Punkte, Mängel, Aufgaben, Termine, Notizen und Material als JSON</small>
+            <small className="muted">Alle Baustellen, Aufgaben, Termine, Berichte und Material als Datei</small>
           </span>
           <Button variant="secondary" size="sm" leftIcon={<Download size={14} />} onClick={exportJson}>
             Herunterladen
@@ -233,7 +127,7 @@ function DataTab({ onDone }: { onDone: () => void }) {
           <span className="title">
             <strong>Beispielbetrieb laden</strong>
             <br />
-            <small className="muted">Vier Baustellen mit Checklisten, Mängeln, Terminen und Material</small>
+            <small className="muted">Vier Baustellen zum Ausprobieren</small>
           </span>
           <Button
             variant="secondary"

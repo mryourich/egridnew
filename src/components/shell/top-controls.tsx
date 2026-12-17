@@ -136,7 +136,7 @@ export function UserMenu({ onSettings }: { onSettings: () => void }) {
           </div>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => (close(), onSettings())}>
-            <Settings size={15} /> Einstellungen & Mitarbeiter
+            <Settings size={15} /> Einstellungen
           </DropdownMenuItem>
         </>
       )}

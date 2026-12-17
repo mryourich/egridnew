@@ -99,7 +99,6 @@ export function Reports() {
   const router = useRouter();
   const { start, dialog } = useCreateSiteReport();
   const [show, setShow] = useState<Show>("alle");
-  const [kind, setKind] = useState("");
   const [term, setTerm] = useState("");
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "date", dir: -1 });
   const scoped = data.reports.filter((r) => (siteId ? r.siteId === siteId : true));
@@ -111,7 +110,6 @@ export function Reports() {
     const list = scoped.filter(
       (r) =>
         (show === "alle" || (show === "freigabe" ? r.status === "unterschrieben" : show === "entwurf" ? r.status === "entwurf" || r.status === "zurueck" : r.status === "freigegeben")) &&
-        (!kind || r.kind === kind) &&
         (!t || [r.no, r.text, refOf(r), KIND_LABEL[r.kind]].join(" ").toLowerCase().includes(t))
     );
     const val = (r: Report) => (sort.key === "no" ? r.no : sort.key === "date" ? r.date + r.no : sort.key === "kind" ? r.kind : Object.keys(STATUS_LABEL).indexOf(r.status));
@@ -121,13 +119,13 @@ export function Reports() {
       return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, siteId, show, kind, t, sort]);
+  }, [data, siteId, show, t, sort]);
 
   return (
     <div className="page">
       <PageHead
         title="Berichte"
-        sub={`${siteId ? siteName(data, siteId) : "Alle Baustellen"} · Bautagesberichte, Regiescheine${data.workspace.modules?.service ? ", Serviceberichte" : ""}`}
+        sub={siteId ? siteName(data, siteId) : "Bautagesberichte und Regiescheine"}
         actions={
           <>
             <Button variant="secondary" leftIcon={<ClipboardPen size={15} />} onClick={() => start("regie")}>
@@ -146,22 +144,13 @@ export function Reports() {
           onChange={setShow}
           options={[
             { value: "alle", label: "Alle" },
-            { value: "freigabe", label: `Zur Freigabe (${pending})` },
-            { value: "entwurf", label: "Entwürfe" },
+            ...(lead || pending ? [{ value: "freigabe" as Show, label: `Zur Freigabe (${pending})` }] : []),
             { value: "freigegeben", label: "Freigegeben" }
           ]}
         />
-        <Select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Art" className="filter-select">
-          <option value="">Alle Arten</option>
-          {(Object.keys(KIND_LABEL) as ReportKind[]).map((k) => (
-            <option key={k} value={k}>
-              {KIND_LABEL[k]}
-            </option>
-          ))}
-        </Select>
         <label className="search">
           <Search size={14} />
-          <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Nr., Baustelle, Kunde, Text" aria-label="Berichte durchsuchen" />
+          <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Suchen" aria-label="Berichte durchsuchen" />
         </label>
         <span className="count">{rows.length} Berichte</span>
       </div>
@@ -180,7 +169,7 @@ export function Reports() {
                   <SortHead k="date" sort={sort} onSort={setSort}>
                     Datum
                   </SortHead>
-                  <th className="ui-table-head">Baustelle / Kunde</th>
+                  <th className="ui-table-head">Baustelle</th>
                   <th className="ui-table-head">Erstellt von</th>
                   <SortHead k="status" sort={sort} onSort={setSort}>
                     Status

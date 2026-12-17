@@ -1461,3 +1461,65 @@
   font-weight: 600;
   pointer-events: none;
 }
+
+/* ------------------------------------------------------------------ einfache Version */
+.kpis.kpis-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 760px) {
+  .kpis.kpis-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s2);
+  }
+  .kpis.kpis-3 .kpi {
+    padding: var(--s2);
+  }
+}
+.link-plain {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.link-plain:hover {
+  color: var(--accent);
+}
+.tag-mangel {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--signal-soft);
+  color: var(--signal);
+  font-size: var(--fs-xs, 11px);
+  font-weight: 600;
+}
+.note-rows .title {
+  white-space: pre-wrap;
+  padding: 4px 0;
+}
+.note-rows .title small {
+  display: block;
+  margin-top: 2px;
+}
+.block-progress {
+  height: 6px;
+  margin: var(--s2) var(--s3) 0;
+}
+.today-page .job-row {
+  flex-wrap: wrap;
+  padding-block: var(--s2);
+}
+.today-page .report-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+}
+@media (max-width: 760px) {
+  .sites-table th:nth-child(3),
+  .sites-table td:nth-child(3),
+  .sites-table th:nth-child(4),
+  .sites-table td:nth-child(4) {
+    display: none;
+  }
+}

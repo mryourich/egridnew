@@ -121,7 +121,7 @@ export function ReportPage({ id }: { id: string }) {
     if (!(await ask({ title: `${KIND_LABEL[r.kind]} ${r.no} löschen?` }))) return;
     const before = data;
     remove("reports", r.id);
-    router.push(order ? `/service/auftrag/${order.id}` : "/berichte");
+    router.push("/berichte");
     notify("Gelöscht", { undo: () => restore(before) });
   };
 
@@ -138,7 +138,7 @@ export function ReportPage({ id }: { id: string }) {
       <PageHead
         crumbs={
           <>
-            {order ? <Link href={`/service/auftrag/${order.id}`}>Auftrag {order.no}</Link> : <Link href="/berichte">Berichte</Link>} / <span>{r.no}</span>
+            <Link href="/berichte">Berichte</Link> / <span>{r.no}</span>
           </>
         }
         title={

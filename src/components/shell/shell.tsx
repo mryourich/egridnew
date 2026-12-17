@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarRange, CheckSquare, ClipboardList, FileText, FolderOpen, GanttChart, IdCard, LayoutGrid, Menu, Package, PanelLeftClose, PanelLeftOpen, Search, Settings, StickyNote, Sun, Wrench, X } from "lucide-react";
+import { CalendarRange, ClipboardList, FileText, FolderOpen, HardHat, Menu, Package, PanelLeftClose, PanelLeftOpen, Search, Settings, Sun, Users, X } from "lucide-react";
 
 const COLLAPSE_KEY = "vysner:nav-collapsed";
 import Link from "next/link";
@@ -14,34 +14,16 @@ import { GlobalSearch } from "./global-search";
 import { SettingsDialog } from "./settings";
 import { SitePicker, UserMenu } from "./top-controls";
 
+/** One short menu for small companies – Team only for those who lead. */
 export const NAV = [
-  {
-    group: "Persönlich",
-    items: [
-      { href: "/aufgaben", label: "Meine Aufgaben", icon: CheckSquare },
-      { href: "/mein-tag", label: "Mein Tag", icon: Sun }
-    ]
-  },
-  {
-    group: "Baustelle",
-    items: [
-      { href: "/uebersicht", label: "Übersicht", icon: LayoutGrid },
-      { href: "/openpoints", label: "OpenPoints", icon: ClipboardList },
-      { href: "/kalender", label: "Kalender", icon: CalendarRange },
-      { href: "/berichte", label: "Berichte", icon: FileText },
-      { href: "/dokumente", label: "Dokumente", icon: FolderOpen },
-      { href: "/notizen", label: "Notizen", icon: StickyNote },
-      { href: "/material", label: "Material", icon: Package }
-    ]
-  },
-  {
-    group: "Firma",
-    items: [
-      { href: "/planner", label: "Planner", icon: GanttChart },
-      { href: "/service", label: "Service", icon: Wrench },
-      { href: "/stammdaten", label: "Stammdaten", icon: IdCard }
-    ]
-  }
+  { href: "/heute", label: "Heute", icon: Sun },
+  { href: "/uebersicht", label: "Baustellen", icon: HardHat },
+  { href: "/openpoints", label: "Aufgaben", icon: ClipboardList },
+  { href: "/kalender", label: "Kalender", icon: CalendarRange },
+  { href: "/berichte", label: "Berichte", icon: FileText },
+  { href: "/dokumente", label: "Dokumente", icon: FolderOpen },
+  { href: "/material", label: "Material", icon: Package },
+  { href: "/stammdaten", label: "Team", icon: Users, lead: true }
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -84,7 +66,7 @@ function Frame({ children }: { children: ReactNode }) {
   return (
     <div className={cn("app", open && "nav-open", collapsed && "nav-collapsed")}>
       <aside className="nav" aria-label="Hauptnavigation">
-        <Link href="/uebersicht" className="nav-brand">
+        <Link href={lead ? "/uebersicht" : "/heute"} className="nav-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/vysner-icon.png" alt="" width={26} height={26} />
           <span>
@@ -92,28 +74,23 @@ function Frame({ children }: { children: ReactNode }) {
           </span>
         </Link>
         <nav className="nav-list">
-          {NAV.map(({ group, items }) => (
-            <div key={group} className="nav-group">
-              <span className="nav-group-label">{group}</span>
-              {items
-                .filter((n) => n.href !== "/service" || data.workspace.modules?.service)
-                .map(({ href, label, icon: Icon }) => {
-                  const on = path === href || path.startsWith(`${href}/`) || (href === "/berichte" && path.startsWith("/berichte"));
-                  const badge = href === "/berichte" && lead ? pending : 0;
-                  return (
-                    <Link key={href} href={href} className={cn("nav-item", on && "on")} aria-current={on ? "page" : undefined} title={label}>
-                      <Icon size={17} strokeWidth={1.8} />
-                      <span>{label}</span>
-                      {badge > 0 && (
-                        <b className="nav-badge" title={`${badge} zur Freigabe`}>
-                          {badge}
-                        </b>
-                      )}
-                    </Link>
-                  );
-                })}
-            </div>
-          ))}
+          <div className="nav-group">
+            {NAV.filter((n) => !("lead" in n) || lead).map(({ href, label, icon: Icon }) => {
+              const on = path === href || path.startsWith(`${href}/`);
+              const badge = href === "/berichte" && lead ? pending : 0;
+              return (
+                <Link key={href} href={href} className={cn("nav-item", on && "on")} aria-current={on ? "page" : undefined} title={label}>
+                  <Icon size={18} strokeWidth={1.8} />
+                  <span>{label}</span>
+                  {badge > 0 && (
+                    <b className="nav-badge" title={`${badge} zur Freigabe`}>
+                      {badge}
+                    </b>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
         </nav>
         <div className="nav-foot">
           <button type="button" className="nav-item nav-toggle" onClick={toggleNav} title={collapsed ? "Menü ausklappen" : "Menü einklappen"} aria-label={collapsed ? "Menü ausklappen" : "Menü einklappen"} aria-expanded={!collapsed}>
