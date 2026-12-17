@@ -4,7 +4,7 @@ import { Paperclip, Search, TriangleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Due, Empty, Prio, SortHead, Who } from "@/components/app/kit";
 import { Input, Select } from "@/components/ui";
-import { DEFECT_STATUS, DEFECT_STATUSES, defectOpen, PRIO_RANK, PRIORITIES, PRIORITY } from "@/lib/labels";
+import { DEFECT_STATUS, DEFECT_STATUSES, defectOpen, PRIO_RANK } from "@/lib/labels";
 import { inSite, personName, siteName, useStore } from "@/lib/store/store";
 import type { Defect, DefectStatus } from "@/lib/store/types";
 import { cn } from "@/lib/utils";
@@ -19,8 +19,6 @@ export function DefectList({ onOpen, openId }: { onOpen: (id: string) => void; o
   const { data, save, siteId } = useStore();
   const [term, setTerm] = useState("");
   const [status, setStatus] = useState<"" | "offen_alle" | DefectStatus>("offen_alle");
-  const [prio, setPrio] = useState("");
-  const [owner, setOwner] = useState("");
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "priority", dir: 1 });
   const all = data.defects.filter(inSite(siteId));
   const t = term.trim().toLowerCase();
@@ -29,8 +27,6 @@ export function DefectList({ onOpen, openId }: { onOpen: (id: string) => void; o
     const list = all.filter(
       (d) =>
         (!status || (status === "offen_alle" ? defectOpen(d.status) : d.status === status)) &&
-        (!prio || d.priority === prio) &&
-        (!owner || (owner === "_none" ? !d.ownerId : d.ownerId === owner)) &&
         (!t || [defectNo(d), d.title, d.description, d.location, personName(data, d.ownerId), siteName(data, d.siteId)].join(" ").toLowerCase().includes(t))
     );
     const val = (d: Defect): string | number =>
@@ -50,7 +46,7 @@ export function DefectList({ onOpen, openId }: { onOpen: (id: string) => void; o
       const y = val(b);
       return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
     });
-  }, [all, data, status, prio, owner, t, sort]);
+  }, [all, data, status, t, sort]);
 
   const counts = DEFECT_STATUSES.map((k) => [k, all.filter((d) => d.status === k).length] as const);
 
@@ -59,7 +55,7 @@ export function DefectList({ onOpen, openId }: { onOpen: (id: string) => void; o
       <div className="panel-head wrap">
         <div className="grow point-head">
           <h3>Mängelliste</h3>
-          <span className="muted">{counts.map(([k, n]) => `${DEFECT_STATUS[k].label} ${n}`).join(" · ")}</span>
+          <span className="muted">{counts.filter(([, n]) => n).map(([k, n]) => `${n} ${DEFECT_STATUS[k].label.toLowerCase()}`).join(" · ")}</span>
         </div>
         <ZipButton label="Fotos & Liste (ZIP)" needsPhotos={false} name={`Mängel ${siteId ? siteName(data, siteId) : "alle Baustellen"}`} run={() => exportDefects(data, rows)} />
         <label className="search">
@@ -74,27 +70,6 @@ export function DefectList({ onOpen, openId }: { onOpen: (id: string) => void; o
               {DEFECT_STATUS[k].label}
             </option>
           ))}
-        </Select>
-        <Select value={prio} onChange={(e) => setPrio(e.target.value)} aria-label="Priorität" className="filter-select">
-          <option value="">Alle Prioritäten</option>
-          {PRIORITIES.map((k) => (
-            <option key={k} value={k}>
-              {PRIORITY[k]}
-            </option>
-          ))}
-        </Select>
-        <Select value={owner} onChange={(e) => setOwner(e.target.value)} aria-label="Zuständig" className="filter-select">
-          <option value="">Alle Zuständigen</option>
-          <option value={data.meId}>Mir zugewiesen</option>
-          <option value="_none">Nicht zugewiesen</option>
-          {data.people
-            .filter((p) => p.active && p.id !== data.meId)
-            .sort((a, b) => a.name.localeCompare(b.name, "de"))
-            .map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
         </Select>
       </div>
       {rows.length ? (

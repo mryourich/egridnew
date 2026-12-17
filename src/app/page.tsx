@@ -6,40 +6,41 @@ import {
   CalendarRange,
   Camera,
   Check,
-  CheckSquare,
   ClipboardList,
+  FileText,
   FolderDown,
-  GanttChart,
+  FolderOpen,
   IdCard,
   LayoutGrid,
   MonitorSmartphone,
   Package,
   ScanLine,
-  StickyNote,
-  TriangleAlert
+  Sun,
+  TriangleAlert,
+  Users
 } from "lucide-react";
 import "./landing.css";
 
 export const metadata: Metadata = {
   title: { absolute: "VYSNER Baustelle – Checklisten, Mängel, Einsatzplanung und Material für Handwerk und Bau" },
   description:
-    "Die Baustellen-App für Handwerk und Mittelstand in Österreich und Deutschland: Checklisten und Mängel mit Fotodoku, Aufgaben, Bauzeitplan, Einsatzplanung der Firma, Notizen und Lagerbestand mit Barcode-Scan."
+    "Die Baustellen-App für Handwerk und Mittelstand in Österreich und Deutschland: Aufgaben und Mängel mit Fotos, Einsatzplanung, Berichte, Dokumente und Material mit Barcode-Scan – einfach für kleine und mittlere Betriebe."
 };
 
 const modules = [
-  { icon: LayoutGrid, name: "Übersicht", text: "Alle Baustellen mit Fortschritt, offenen Mängeln, fälligen Aufgaben und Material unter Minimum." },
-  { icon: ClipboardList, name: "OpenPoints", text: "Checkliste nach Bereichen zum Abhaken und Mängelliste mit Status, Priorität, Zuständigkeit und Frist." },
-  { icon: CheckSquare, name: "Aufgaben", text: "Eigene und zugewiesene Aufgaben, gefiltert nach Status und Fälligkeit." },
-  { icon: CalendarRange, name: "Kalender", text: "Bauzeitplan je Baustelle in Halbtagen – ziehen, verlängern, verknüpfen." },
-  { icon: GanttChart, name: "Planner", text: "Einsatzplanung der ganzen Firma: wer arbeitet wann auf welcher Baustelle, wer ist abwesend." },
-  { icon: StickyNote, name: "Notizen", text: "Haftnotizen je Baustelle oder persönlich, farbig markiert und frei sortierbar." },
-  { icon: Package, name: "Material", text: "Bestand je Baustelle, Barcode-Scan am Handy, Nachbestellliste und Wareneingang." },
-  { icon: IdCard, name: "Stammdaten", text: "Mitarbeiter mit Personalnummer, Kontakt, SV-Nummer, Beschäftigung und Qualifikationen." }
+  { icon: Sun, name: "Heute", text: "Wo arbeite ich heute, was ist zu tun – mit Navigation zur Baustelle." },
+  { icon: LayoutGrid, name: "Baustellen", text: "Alle Baustellen mit Fortschritt, offenen Mängeln und wer heute wo ist." },
+  { icon: ClipboardList, name: "Aufgaben", text: "Abhaken nach Bereichen, Mängel mit Fotos und Frist." },
+  { icon: CalendarRange, name: "Kalender", text: "Wer arbeitet wann wo – Einsätze, Urlaub und Krankenstand auf einer Tafel." },
+  { icon: FileText, name: "Berichte", text: "Bautagesbericht und Regieschein am Handy, unterschreiben, als PDF." },
+  { icon: FolderOpen, name: "Dokumente", text: "Pläne und Dateien je Baustelle und für die Firma." },
+  { icon: Package, name: "Material", text: "Bestand je Baustelle, Barcode-Scan am Handy, Nachbestellliste." },
+  { icon: Users, name: "Team", text: "Mitarbeiter mit Funktion und Telefon – Chef sieht alles, Monteure ihre Baustellen." }
 ];
 
 const details = [
   {
-    kicker: "OpenPoints",
+    kicker: "Aufgaben",
     title: "Abhaken, fotografieren, nachweisen.",
     text: "Die Baustelle so gegliedert, wie sie gebaut wird: Bereich, Abschnitt, Punkt. Aus jedem Punkt wird mit einem Klick ein Mangel – mit Nummer, Ort, Frist und Zuständigkeit.",
     points: ["Fotos direkt mit der Handykamera – mehrere hintereinander, dann alle hochladen", "Mangel mit eigenen Fotos für Mangel und Behebung", "Fotodoku als ZIP mit Ordnern wie die Struktur, plus Liste für Excel", "Fortschritt in Prozent je Bereich und Baustelle"],
@@ -47,12 +48,12 @@ const details = [
     alt: "Checkliste mit Struktur nach Bereichen"
   },
   {
-    kicker: "Planner",
+    kicker: "Kalender",
     title: "Jeder weiß, wo wer arbeitet.",
     text: "Die ganze Mannschaft auf einer Tafel – eigene Leute, Leiharbeiter und Subunternehmer. Einsätze in Halbtagen, Urlaub und Krankenstand gleich daneben.",
-    points: ["Tag, Woche, Monat – Heute immer markiert", "Balken ziehen, verlängern, kopieren, verknüpfen", "Heute auf einen Blick: eingeplant, abwesend, frei", "Österreichische Feiertage eingetragen"],
+    points: ["Tag, Woche, Monat – Heute immer markiert", "Balken ziehen, verlängern, kopieren, verknüpfen", "Österreichische Feiertage eingetragen"],
     img: "/landing/bs-planner.jpg",
-    alt: "Einsatzplanung der Firma im Planner"
+    alt: "Einsatzplanung der Firma im Kalender"
   },
   {
     kicker: "Material",
@@ -98,7 +99,7 @@ export default function Landing() {
           <div className="lp-hero-text">
             <span className="lp-kicker">Für Handwerk und Mittelstand · Österreich und Deutschland</span>
             <h1>Die Baustelle im Griff. Ohne Zettelwirtschaft.</h1>
-            <p>Checklisten und Mängel mit Fotodoku, Bauzeitplan und Einsatzplanung, Aufgaben, Notizen und Lagerbestand mit Barcode-Scan – in einer App, am PC im Büro und am Handy auf der Baustelle.</p>
+            <p>Aufgaben und Mängel mit Fotos, Einsatzplanung, Berichte, Dokumente und Material – einfach gehalten, am PC im Büro und am Handy auf der Baustelle.</p>
             <div className="lp-cta">
               <Link href="/demo" className="lp-btn lp-btn-primary lp-btn-lg">
                 Demo mit Beispielbetrieb <ArrowRight size={18} />
@@ -232,17 +233,17 @@ export default function Landing() {
             <li>
               <span>1</span>
               <strong>Mitarbeiter anlegen</strong>
-              <p>Stammdaten mit Personalnummer und Funktion – Leiharbeiter und Subunternehmer mit ihrer Firma.</p>
+              <p>Name, Funktion und Telefon – fertig. Leiharbeiter und Subunternehmer mit ihrer Firma.</p>
             </li>
             <li>
               <span>2</span>
               <strong>Baustellen anlegen</strong>
-              <p>Nummer, Auftraggeber, Adresse, Zeitraum, Bauleitung und Team. Dann Bereiche und Punkte der Checkliste.</p>
+              <p>Nummer, Auftraggeber, Adresse, Zeitraum, Bauleitung und Team. Dann die Aufgaben nach Bereichen.</p>
             </li>
             <li>
               <span>3</span>
               <strong>Einplanen und loslegen</strong>
-              <p>Im Planner die Leute auf die Baustellen ziehen. Ab jetzt wird auf der Baustelle abgehakt, fotografiert und gescannt.</p>
+              <p>Im Kalender die Leute auf die Baustellen ziehen. Ab jetzt wird auf der Baustelle abgehakt, fotografiert und gescannt.</p>
             </li>
           </ol>
           <div className="lp-trades">

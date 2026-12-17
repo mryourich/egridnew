@@ -26,7 +26,6 @@ export function Checklist({ onOpen }: { onOpen: (id: string) => void }) {
   const node = q.get("knoten");
   const [term, setTerm] = useState("");
   const [show, setShow] = useState<Show>("offen");
-  const [mine, setMine] = useState(false);
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "order", dir: 1 });
   const [renaming, setRenaming] = useState("");
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -67,7 +66,7 @@ export function Checklist({ onOpen }: { onOpen: (id: string) => void }) {
   const rows = useMemo(() => {
     const order = new Map(points.map((p) => [p.id, pathLabel(points, p.id) + " › " + String(p.order).padStart(6, "0")]));
     const list = scopePoints.filter(
-      (p) => (show === "alle" || (show === "erledigt" ? p.status === "erledigt" : p.status !== "erledigt")) && (!mine || p.assigneeIds.includes(data.meId)) && (!t || [p.title, p.note, pathLabel(points, p.id)].join(" ").toLowerCase().includes(t))
+      (p) => (show === "alle" || (show === "erledigt" ? p.status === "erledigt" : p.status !== "erledigt")) && (!t || [p.title, p.note, pathLabel(points, p.id)].join(" ").toLowerCase().includes(t))
     );
     const val = (p: OpenPoint) => (sort.key === "order" ? order.get(p.id)! : sort.key === "due" ? p.due || "9999" : sort.key === "status" ? WORK_STATUSES.indexOf(p.status) : p.title.toLowerCase());
     return list.sort((a, b) => {
@@ -76,7 +75,7 @@ export function Checklist({ onOpen }: { onOpen: (id: string) => void }) {
       return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.points, data.meId, node, siteId, show, mine, t, sort]);
+  }, [data.points, data.meId, node, siteId, show, t, sort]);
 
   const doneCount = scopePoints.filter((p) => p.status === "erledigt").length;
   const pct = scopePoints.length ? Math.round((doneCount / scopePoints.length) * 100) : 0;
@@ -255,7 +254,7 @@ export function Checklist({ onOpen }: { onOpen: (id: string) => void }) {
       <section className="panel point-list">
         <div className="panel-head wrap">
           <div className="grow point-head">
-            <h3>{selected ? selected.title : selectedSite ? (data.sites.find((s) => s.id === selectedSite)?.name ?? "") : "Alle Punkte"}</h3>
+            <h3>{selected ? selected.title : selectedSite ? (data.sites.find((s) => s.id === selectedSite)?.name ?? "") : "Alle Aufgaben"}</h3>
             <span className="muted">
               {doneCount} von {scopePoints.length} erledigt
             </span>
@@ -269,10 +268,7 @@ export function Checklist({ onOpen }: { onOpen: (id: string) => void }) {
           />
           <label className="search">
             <Search size={14} />
-            <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Punkte durchsuchen" aria-label="Punkte durchsuchen" />
-          </label>
-          <label className="check-row">
-            <Checkbox checked={mine} onChange={(e) => setMine(e.target.checked)} /> Nur meine
+            <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Suchen" aria-label="Aufgaben durchsuchen" />
           </label>
           <Seg<Show>
             label="Status"

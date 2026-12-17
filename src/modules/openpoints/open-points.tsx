@@ -13,7 +13,7 @@ import { DefectPanel, NewDefect, PointPanel } from "./editors";
 
 type View = "checkliste" | "maengel";
 
-/** OpenPoints: the checklist to tick off and the defect list – one page, two views. */
+/** Aufgaben: the checklist per site to tick off and the defect list – one page, two views. */
 export function OpenPoints() {
   const { data, siteId } = useStore();
   const q = useQuery();
@@ -32,7 +32,7 @@ export function OpenPoints() {
   return (
     <div className="page">
       <PageHead
-        title="OpenPoints"
+        title="Aufgaben"
         sub={siteId ? siteName(data, siteId) : "Alle Baustellen"}
         actions={
           <>
@@ -45,7 +45,7 @@ export function OpenPoints() {
                   value: "checkliste",
                   label: (
                     <span className="seg-icon">
-                      <ClipboardList size={14} /> Checkliste
+                      <ClipboardList size={14} /> Aufgaben
                     </span>
                   )
                 },
@@ -53,7 +53,7 @@ export function OpenPoints() {
                   value: "maengel",
                   label: (
                     <span className="seg-icon">
-                      <TriangleAlert size={14} /> Mängelliste
+                      <TriangleAlert size={14} /> Mängel
                     </span>
                   )
                 }

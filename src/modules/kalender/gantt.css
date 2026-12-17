@@ -165,7 +165,7 @@
   flex: 0 0 var(--lw);
   width: var(--lw);
   display: grid;
-  grid-template-columns: 1fr 78px 62px;
+  grid-template-columns: 1fr;
   align-items: end;
   padding: 0 0 4px;
   background: var(--g-head);
@@ -350,7 +350,7 @@
   flex: 0 0 var(--lw);
   width: var(--lw);
   display: grid;
-  grid-template-columns: 1fr 78px 62px;
+  grid-template-columns: 1fr;
   align-items: start;
   background: #fff;
   border-right: 1px solid #d9dee7;
@@ -978,4 +978,11 @@ input.g-status:focus {
 .g-job .h:hover,
 .g-abs .h:hover {
   background: rgb(0 0 0 / 18%);
+}
+
+/* simple version: only the name column on the left */
+.g-corner span:not(:first-child),
+.g-info,
+.g-status {
+  display: none !important;
 }

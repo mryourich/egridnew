@@ -193,7 +193,7 @@ export function Gantt({ company = false }: { company?: boolean }) {
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
-  const leftW = narrow ? 118 : 290;
+  const leftW = narrow ? 118 : 190;
 
   // today a little in from the left edge (on load, "Heute" and zoom)
   useEffect(() => {
@@ -1811,12 +1811,7 @@ export function Gantt({ company = false }: { company?: boolean }) {
       </div>
 
       <div className="g-legend">
-        <span className="g-desk">
-          Rechtsklick = Menü · Doppelklick ={" "}
-          {site ? "neuer Balken / umbenennen" : "neuer Einsatz / umbenennen"} ·
-          ziehen = verschieben · auf freier Fläche ziehen = mehrere
-          auswählen · Entf, Strg+C/V/D, ←/→
-        </span>
+        <span className="g-desk">Doppelklick = neuer Einsatz · ziehen = verschieben · Rechtsklick = mehr</span>
         <span className="g-touch">
           Lange drücken = Menü · Balken ziehen = verschieben
         </span>

@@ -197,11 +197,12 @@ export function Documents() {
               {sites.map((s) => node(`baustelle:${s.id}`, s.name, <span className="swatch" style={{ background: s.color }} />, s.status === "archiviert" ? "archiviert" : undefined))}
               {!sites.length && <p className="muted tree-empty">Keine Baustelle vorhanden.</p>}
             </div>
+            {customers.length > 0 && (
             <div className="tree-site">
               <span className="tree-group">Kunden</span>
               {customers.map((c) => node(`kunde:${c.id}`, c.name, <Users size={15} className="tree-icon" />, c.city))}
-              {!customers.length && <p className="muted tree-empty">Noch keine Kunden.</p>}
             </div>
+            )}
           </div>
         </aside>
 
