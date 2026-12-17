@@ -1,316 +1,396 @@
+/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CalendarRange,
-  Camera,
-  Check,
-  ClipboardList,
-  FileText,
-  FolderDown,
-  FolderOpen,
-  IdCard,
-  LayoutGrid,
-  MonitorSmartphone,
-  Package,
-  ScanLine,
-  Sun,
-  TriangleAlert,
-  Users
-} from "lucide-react";
+import { ArrowRight, CalendarRange, Camera, Check, ClipboardList, FileSignature, FolderOpen, HardHat, Package, ScanLine, ShieldCheck, Smartphone, Sun, Users } from "lucide-react";
+import { LogoAnim } from "./_landing/logo-anim";
+import { Reveal } from "./_landing/reveal";
+import { Showcase } from "./_landing/showcase";
 import "./landing.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "VYSNER Baustelle – Checklisten, Mängel, Einsatzplanung und Material für Handwerk und Bau" },
-  description:
-    "Die Baustellen-App für Handwerk und Mittelstand in Österreich und Deutschland: Aufgaben und Mängel mit Fotos, Einsatzplanung, Berichte, Dokumente und Material mit Barcode-Scan – einfach für kleine und mittlere Betriebe."
+  title: { absolute: "VYSNER – Die Baustelle im Griff. Einfach für Handwerk und Bau." },
+  description: "Die einfache Baustellen-App für kleine und mittlere Betriebe: Aufgaben und Mängel mit Fotos, Einsatzplanung, Berichte mit Unterschrift, Dokumente und Material – am PC und am Handy."
 };
 
-const modules = [
-  { icon: Sun, name: "Heute", text: "Wo arbeite ich heute, was ist zu tun – mit Navigation zur Baustelle." },
-  { icon: LayoutGrid, name: "Baustellen", text: "Alle Baustellen mit Fortschritt, offenen Mängeln und wer heute wo ist." },
-  { icon: ClipboardList, name: "Aufgaben", text: "Abhaken nach Bereichen, Mängel mit Fotos und Frist." },
-  { icon: CalendarRange, name: "Kalender", text: "Wer arbeitet wann wo – Einsätze, Urlaub und Krankenstand auf einer Tafel." },
-  { icon: FileText, name: "Berichte", text: "Bautagesbericht und Regieschein am Handy, unterschreiben, als PDF." },
-  { icon: FolderOpen, name: "Dokumente", text: "Pläne und Dateien je Baustelle und für die Firma." },
-  { icon: Package, name: "Material", text: "Bestand je Baustelle, Barcode-Scan am Handy, Nachbestellliste." },
-  { icon: Users, name: "Team", text: "Mitarbeiter mit Funktion und Telefon – Chef sieht alles, Monteure ihre Baustellen." }
-];
+const trades = ["Installateure", "Haustechnik", "Elektrotechnik", "Lüftung & Klima", "Baumeister", "Trockenbau", "Fliesenleger", "Maler", "Dachdecker", "Industriemontage"];
 
-const details = [
-  {
-    kicker: "Aufgaben",
-    title: "Abhaken, fotografieren, nachweisen.",
-    text: "Die Baustelle so gegliedert, wie sie gebaut wird: Bereich, Abschnitt, Punkt. Aus jedem Punkt wird mit einem Klick ein Mangel – mit Nummer, Ort, Frist und Zuständigkeit.",
-    points: ["Fotos direkt mit der Handykamera – mehrere hintereinander, dann alle hochladen", "Mangel mit eigenen Fotos für Mangel und Behebung", "Fotodoku als ZIP mit Ordnern wie die Struktur, plus Liste für Excel", "Fortschritt in Prozent je Bereich und Baustelle"],
-    img: "/landing/bs-checkliste.jpg",
-    alt: "Checkliste mit Struktur nach Bereichen"
-  },
-  {
-    kicker: "Kalender",
-    title: "Jeder weiß, wo wer arbeitet.",
-    text: "Die ganze Mannschaft auf einer Tafel – eigene Leute, Leiharbeiter und Subunternehmer. Einsätze in Halbtagen, Urlaub und Krankenstand gleich daneben.",
-    points: ["Tag, Woche, Monat – Heute immer markiert", "Balken ziehen, verlängern, kopieren, verknüpfen", "Österreichische Feiertage eingetragen"],
-    img: "/landing/bs-planner.jpg",
-    alt: "Einsatzplanung der Firma im Kalender"
-  },
-  {
-    kicker: "Material",
-    title: "Scannen statt suchen.",
-    text: "Wer etwas aus dem Lager nimmt, scannt den Barcode mit dem Handy und tippt die Menge – der Bestand stimmt. Was unter den Mindestbestand fällt, steht oben auf der Bestellliste.",
-    points: ["Code-128-Etiketten drucken, Herstellercodes übernehmen", "Kamera am Handy oder Handscanner", "Bestellmenge, Bestellhistorie, Bestellliste als CSV", "Jede Buchung mit Person und Uhrzeit"],
-    img: "/landing/bs-material.jpg",
-    alt: "Material mit Nachbestellliste"
-  }
+const faq = [
+  { q: "Muss ich etwas installieren?", a: "Nein. VYSNER läuft im Browser – am PC im Büro, am Tablet und am Handy. Einfach öffnen und loslegen." },
+  { q: "Brauchen meine Monteure eine Schulung?", a: "Kaum. Sie sehen nur „Heute“: wo sie arbeiten, was zu tun ist. Abhaken, Foto machen, fertig." },
+  { q: "Was kosten die Monteure?", a: "Nichts. Bezahlt werden nur die Zugänge für Chef, Bauleitung und Büro – nie die Leute auf der Baustelle." },
+  { q: "Kann ich es vorher ausprobieren?", a: "Ja. Die Demo zeigt einen Beispielbetrieb mit vier Baustellen – ohne Anmeldung. Oder du startest leer mit deinen eigenen Daten." }
 ];
-
-const trades = ["Installateure & Haustechnik", "Elektrotechnik", "Lüftung & Klima", "Baumeister & Bauunternehmen", "Trockenbau & Ausbau", "Industriemontage"];
 
 export default function Landing() {
   return (
     <div className="lp">
-      <header className="lp-nav">
-        <div className="lp-wrap lp-nav-in">
-          <Link href="/" className="lp-logo" aria-label="VYSNER – Startseite">
-            <Image src="/brand/vysner-icon.png" alt="" width={28} height={28} priority />
-            <span>
-              <strong>VYSNER</strong>
-            </span>
+      <Reveal />
+
+      <header className="nav">
+        <div className="wrap nav-in">
+          <Link href="/" className="nav-logo" aria-label="VYSNER – Startseite">
+            <img src="/brand/vysner-mark.webp" alt="" width={40} height={23} />
+            <img src="/brand/vysner-word-white.webp" alt="VYSNER" width={92} height={10} className="nav-word" />
           </Link>
-          <nav className="lp-links" aria-label="Seitenbereiche">
-            <a href="#module">Module</a>
+          <nav className="nav-links" aria-label="Seitenbereiche">
             <a href="#funktionen">Funktionen</a>
-            <a href="#ablauf">Ablauf</a>
+            <a href="#app">Die App</a>
+            <a href="#ablauf">So geht’s</a>
             <a href="#preis">Preis</a>
           </nav>
-          <span className="lp-spacer" />
-          <Link href="/uebersicht" className="lp-btn lp-btn-ghost">
+          <span className="grow" />
+          <Link href="/uebersicht" className="btn btn-ghost">
             Anmelden
           </Link>
-          <Link href="/demo" className="lp-btn lp-btn-primary lp-hide-sm">
-            Demo öffnen
+          <Link href="/demo" className="btn btn-primary hide-sm">
+            Demo starten
           </Link>
         </div>
       </header>
 
-      <section className="lp-hero">
-        <div className="lp-wrap lp-hero-in">
-          <div className="lp-hero-text">
-            <span className="lp-kicker">Für Handwerk und Mittelstand · Österreich und Deutschland</span>
-            <h1>Die Baustelle im Griff. Ohne Zettelwirtschaft.</h1>
-            <p>Aufgaben und Mängel mit Fotos, Einsatzplanung, Berichte, Dokumente und Material – einfach gehalten, am PC im Büro und am Handy auf der Baustelle.</p>
-            <div className="lp-cta">
-              <Link href="/demo" className="lp-btn lp-btn-primary lp-btn-lg">
-                Demo mit Beispielbetrieb <ArrowRight size={18} />
-              </Link>
-              <Link href="/demo?start=leer" className="lp-btn lp-btn-outline lp-btn-lg">
-                Leer starten
-              </Link>
-            </div>
-            <ul className="lp-facts">
-              <li>
-                <Check size={15} /> Keine Installation – läuft im Browser
-              </li>
-              <li>
-                <Check size={15} /> PC, Tablet und Handy
-              </li>
-              <li>
-                <Check size={15} /> Datum, Feiertage und Begriffe für Österreich
-              </li>
-            </ul>
+      {/* ------------------------------------------------------------ Hero */}
+      <section className="hero">
+        <div className="hero-bg" aria-hidden="true">
+          <span className="orb orb-a" />
+          <span className="orb orb-b" />
+          <span className="grid-lines" />
+        </div>
+        <div className="wrap hero-in">
+          <LogoAnim size={250} className="hero-logo" />
+          <p className="pill hero-step s1">
+            <span className="pill-dot" /> Für Handwerk & Bau · Österreich und Deutschland
+          </p>
+          <h1 className="hero-step s2">
+            Die Baustelle im Griff.
+            <br />
+            <span className="grad">Ohne Zettelwirtschaft.</span>
+          </h1>
+          <p className="hero-sub hero-step s3">Aufgaben, Mängel, Einsätze, Berichte und Material – an einem Ort. So einfach, dass es auch am Handy auf der Baustelle Spaß macht.</p>
+          <div className="cta hero-step s4">
+            <Link href="/demo" className="btn btn-primary btn-lg">
+              Kostenlos ausprobieren <ArrowRight size={18} />
+            </Link>
+            <Link href="/demo?start=leer" className="btn btn-glass btn-lg">
+              Leer starten
+            </Link>
           </div>
-          <figure className="lp-shot lp-hero-shot">
-            <Image src="/landing/bs-uebersicht.jpg" alt="Übersicht aller Baustellen mit Kennzahlen" width={1600} height={1000} priority sizes="(max-width: 1000px) 100vw, 720px" />
+          <ul className="hero-facts hero-step s4">
+            <li>
+              <Check size={15} /> Keine Installation
+            </li>
+            <li>
+              <Check size={15} /> PC, Tablet & Handy
+            </li>
+            <li>
+              <Check size={15} /> Monteure gratis
+            </li>
+          </ul>
+        </div>
+        <div className="wrap hero-shot-wrap">
+          <div className="frame hero-shot">
+            <div className="frame-bar">
+              <span />
+              <span />
+              <span />
+              <em>vysner.com/baustellen</em>
+            </div>
+            <Image src="/landing/app-baustellen.jpg" alt="VYSNER – alle Baustellen auf einen Blick" width={2880} height={1800} priority sizes="(max-width: 1200px) 100vw, 1160px" />
+          </div>
+          <figure className="phone hero-phone" aria-hidden="true">
+            <Image src="/landing/phone-heute.jpg" alt="" width={780} height={1688} sizes="220px" priority />
           </figure>
         </div>
       </section>
 
-      <section className="lp-band" aria-label="Kurz gesagt">
-        <div className="lp-wrap lp-band-in">
-          <div>
-            <Camera size={20} />
-            <strong>Fotos vom Handy</strong>
-            <span>mehrere auf einmal, direkt am Punkt oder Mangel</span>
-          </div>
-          <div>
-            <ScanLine size={20} />
-            <strong>Barcode-Scan</strong>
-            <span>Entnahme buchen, Bestand stimmt</span>
-          </div>
-          <div>
-            <FolderDown size={20} />
-            <strong>Fotodoku als ZIP</strong>
-            <span>Ordner wie Bereiche, Mangel und Behebung</span>
-          </div>
-          <div>
-            <TriangleAlert size={20} />
-            <strong>Was dringend ist</strong>
-            <span>überfällig, unter Minimum, hohe Priorität – oben</span>
-          </div>
-        </div>
-      </section>
-
-      <section id="module" className="lp-section">
-        <div className="lp-wrap">
-          <div className="lp-head">
-            <span className="lp-kicker">Module</span>
-            <h2>Acht Module. Eine Baustelle.</h2>
-            <p>Oben die Baustelle wählen – jedes Modul zeigt genau diese. Oder alle auf einmal.</p>
-          </div>
-          <div className="lp-modules">
-            {modules.map(({ icon: Icon, name, text }) => (
-              <article key={name} className="lp-module">
-                <Icon size={20} strokeWidth={1.8} />
-                <h3>{name}</h3>
-                <p>{text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="funktionen" className="lp-section lp-alt">
-        <div className="lp-wrap lp-details">
-          {details.map((d, i) => (
-            <article key={d.kicker} className={`lp-detail ${i % 2 ? "flip" : ""}`}>
-              <div className="lp-detail-text">
-                <span className="lp-kicker">{d.kicker}</span>
-                <h2>{d.title}</h2>
-                <p>{d.text}</p>
-                <ul>
-                  {d.points.map((p) => (
-                    <li key={p}>
-                      <Check size={15} /> {p}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <figure className="lp-shot">
-                <Image src={d.img} alt={d.alt} width={1600} height={950} sizes="(max-width: 1000px) 100vw, 640px" />
-              </figure>
-            </article>
+      {/* ------------------------------------------------------------ Trades marquee */}
+      <section className="marquee" aria-label="Gemacht für">
+        <div className="marquee-track">
+          {[...trades, ...trades].map((t, i) => (
+            <span key={i} aria-hidden={i >= trades.length}>
+              <HardHat size={16} /> {t}
+            </span>
           ))}
         </div>
       </section>
 
-      <section className="lp-section lp-mobile">
-        <div className="lp-wrap lp-mobile-in">
-          <div className="lp-phones">
-            <figure className="lp-phone">
-              <Image src="/landing/bs-handy-scan.jpg" alt="Entnahme nach dem Scan am Handy buchen" width={600} height={1200} sizes="260px" />
+      {/* ------------------------------------------------------------ Bento */}
+      <section id="funktionen" className="section">
+        <div className="wrap">
+          <div className="head" data-reveal>
+            <span className="kicker">Funktionen</span>
+            <h2>Alles, was die Baustelle braucht. Nichts, was nervt.</h2>
+            <p>Acht Bereiche statt dreißig Menüs. Jeder sieht genau das, was er braucht.</p>
+          </div>
+
+          <div className="bento">
+            <article className="tile tile-heute" data-reveal>
+              <div className="tile-text">
+                <span className="tile-icon">
+                  <Sun size={20} />
+                </span>
+                <h3>Heute</h3>
+                <p>Morgens aufs Handy schauen und wissen, wohin. Mit Navigation zur Baustelle, eigenen Aufgaben und einem Anruf beim Bauleiter.</p>
+              </div>
+              <figure className="phone tile-phone">
+                <Image src="/landing/phone-heute.jpg" alt="Heute am Handy" width={780} height={1688} sizes="240px" />
+              </figure>
+            </article>
+
+            <article className="tile tile-wide" data-reveal>
+              <div className="tile-text">
+                <span className="tile-icon">
+                  <ClipboardList size={20} />
+                </span>
+                <h3>Aufgaben & Mängel</h3>
+                <p>Nach Bereichen gegliedert, abhaken mit einem Klick. Aus jedem Punkt wird bei Bedarf ein Mangel – mit Foto, Frist und Zuständigem.</p>
+              </div>
+              <div className="tile-shot">
+                <Image src="/landing/app-aufgaben.jpg" alt="Aufgaben nach Bereichen" width={2880} height={1800} sizes="(max-width: 900px) 100vw, 640px" />
+              </div>
+            </article>
+
+            <article className="tile" data-reveal>
+              <span className="tile-icon">
+                <CalendarRange size={20} />
+              </span>
+              <h3>Kalender</h3>
+              <p>Wer arbeitet wann wo – per Ziehen geplant. Urlaub und Krankenstand gleich sichtbar.</p>
+              <div className="tile-crop">
+                <Image src="/landing/app-kalender.jpg" alt="Einsatzplanung im Kalender" width={2880} height={1800} sizes="420px" />
+              </div>
+            </article>
+
+            <article className="tile" data-reveal>
+              <span className="tile-icon">
+                <FileSignature size={20} />
+              </span>
+              <h3>Berichte mit Unterschrift</h3>
+              <p>Regieschein und Bautagesbericht direkt vor Ort – unterschreiben lassen, Chef gibt frei, PDF ist fertig.</p>
+              <div className="tile-crop">
+                <Image src="/landing/app-bericht.jpg" alt="Regieschein ausfüllen" width={2880} height={1800} sizes="420px" />
+              </div>
+            </article>
+
+            <article className="tile" data-reveal>
+              <span className="tile-icon">
+                <Package size={20} />
+              </span>
+              <h3>Material</h3>
+              <p>Barcode scannen, Menge tippen – Bestand stimmt. Was nachbestellt werden muss, steht ganz oben.</p>
+              <div className="tile-crop">
+                <Image src="/landing/app-material.jpg" alt="Material mit Nachbestellliste" width={2880} height={1800} sizes="420px" />
+              </div>
+            </article>
+
+            <article className="tile tile-mini" data-reveal>
+              <span className="tile-icon">
+                <FolderOpen size={20} />
+              </span>
+              <h3>Dokumente</h3>
+              <p>Pläne, Fotos und Nachweise je Baustelle. Freigegebene Berichte landen automatisch im Ordner.</p>
+            </article>
+            <article className="tile tile-mini" data-reveal>
+              <span className="tile-icon">
+                <Users size={20} />
+              </span>
+              <h3>Team</h3>
+              <p>Name, Funktion, Telefon – fertig. Leiharbeiter und Subunternehmer mit ihrer Firma.</p>
+            </article>
+            <article className="tile tile-banner" data-reveal>
+              <span className="tile-icon">
+                <ShieldCheck size={20} />
+              </span>
+              <div>
+                <h3>Jeder sieht genau seins.</h3>
+                <p>Der Chef sieht alles. Monteure sehen nur ihre Baustellen und ihre Aufgaben – kein Durcheinander, keine falschen Knöpfe.</p>
+              </div>
+              <Link href="/demo" className="btn btn-white">
+                Ausprobieren <ArrowRight size={16} />
+              </Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ Showcase */}
+      <section id="app" className="section section-dark">
+        <div className="hero-bg soft" aria-hidden="true">
+          <span className="orb orb-a" />
+        </div>
+        <div className="wrap">
+          <div className="head light" data-reveal>
+            <span className="kicker">Die App</span>
+            <h2>Aufgeräumt. Wie ein gutes Werkzeug.</h2>
+            <p>Klare Seiten, große Knöpfe, keine Spielereien. Klick dich durch:</p>
+          </div>
+          <div data-reveal>
+            <Showcase />
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ Office & site */}
+      <section className="section">
+        <div className="wrap split">
+          <div className="split-phones" data-reveal>
+            <figure className="phone p1">
+              <Image src="/landing/phone-aufgaben.jpg" alt="Aufgaben am Handy" width={780} height={1688} sizes="240px" />
             </figure>
-            <figure className="lp-phone">
-              <Image src="/landing/bs-handy-punkt.jpg" alt="Checklistenpunkt am Handy mit Fotos" width={600} height={1200} sizes="260px" />
+            <figure className="phone p2">
+              <Image src="/landing/phone-material.jpg" alt="Material am Handy" width={780} height={1688} sizes="240px" />
             </figure>
           </div>
-          <div className="lp-detail-text">
-            <span className="lp-kicker">Auf der Baustelle</span>
-            <h2>Am Handy genau das Nötige.</h2>
-            <p>Die Monteure brauchen kein Schulungshandbuch: Punkt öffnen, Fotos machen, abhaken. Material scannen, Menge tippen, fertig. Im Büro landet alles mit Name und Uhrzeit.</p>
-            <ul>
+          <div className="split-text" data-reveal>
+            <span className="kicker">Büro & Baustelle</span>
+            <h2>Im Büro geplant. Auf der Baustelle erledigt.</h2>
+            <p>Was der Monteur abhakt, fotografiert oder scannt, sieht das Büro sofort – mit Name und Uhrzeit. Kein Nachtelefonieren, keine Zettel im Auto.</p>
+            <ul className="checks">
               <li>
-                <MonitorSmartphone size={15} /> Gleiche App am PC, Tablet und Handy
+                <Smartphone size={18} /> Gleiche App am PC, Tablet und Handy
               </li>
               <li>
-                <Camera size={15} /> Rückkamera für Fotos und Barcodes
+                <Camera size={18} /> Fotos direkt mit der Handykamera
               </li>
               <li>
-                <IdCard size={15} /> „Angemeldet als“ – jede Änderung mit Person
+                <ScanLine size={18} /> Barcodes scannen statt suchen
+              </li>
+              <li>
+                <ShieldCheck size={18} /> Jede Änderung mit Person und Zeit
               </li>
             </ul>
           </div>
         </div>
       </section>
 
-      <section id="ablauf" className="lp-section">
-        <div className="lp-wrap">
-          <div className="lp-head">
-            <span className="lp-kicker">Ablauf</span>
-            <h2>In einer Stunde startklar.</h2>
+      {/* ------------------------------------------------------------ Numbers */}
+      <section className="stats-band">
+        <div className="wrap stats">
+          <div data-reveal>
+            <strong>8</strong>
+            <span>Bereiche – mehr braucht es nicht</span>
           </div>
-          <ol className="lp-steps">
-            <li>
-              <span>1</span>
-              <strong>Mitarbeiter anlegen</strong>
-              <p>Name, Funktion und Telefon – fertig. Leiharbeiter und Subunternehmer mit ihrer Firma.</p>
+          <div data-reveal>
+            <strong>0 €</strong>
+            <span>für Monteure, Lehrlinge und Externe</span>
+          </div>
+          <div data-reveal>
+            <strong>1 h</strong>
+            <span>bis der Betrieb startklar ist</span>
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ Steps */}
+      <section id="ablauf" className="section">
+        <div className="wrap">
+          <div className="head" data-reveal>
+            <span className="kicker">So geht’s</span>
+            <h2>In drei Schritten startklar.</h2>
+          </div>
+          <ol className="steps">
+            <li data-reveal>
+              <span className="step-no">1</span>
+              <h3>Team anlegen</h3>
+              <p>Name, Funktion und Telefon. Wer Chef oder Bauleiter ist, sieht alles.</p>
             </li>
-            <li>
-              <span>2</span>
-              <strong>Baustellen anlegen</strong>
-              <p>Nummer, Auftraggeber, Adresse, Zeitraum, Bauleitung und Team. Dann die Aufgaben nach Bereichen.</p>
+            <li data-reveal>
+              <span className="step-no">2</span>
+              <h3>Baustellen anlegen</h3>
+              <p>Name, Adresse, Bauleitung und Team. Dann die Aufgaben nach Bereichen.</p>
             </li>
-            <li>
-              <span>3</span>
-              <strong>Einplanen und loslegen</strong>
-              <p>Im Kalender die Leute auf die Baustellen ziehen. Ab jetzt wird auf der Baustelle abgehakt, fotografiert und gescannt.</p>
+            <li data-reveal>
+              <span className="step-no">3</span>
+              <h3>Einplanen & loslegen</h3>
+              <p>Im Kalender die Leute auf die Baustellen ziehen. Ab jetzt wird abgehakt, fotografiert und gescannt.</p>
             </li>
           </ol>
-          <div className="lp-trades">
-            <span>Gemacht für</span>
-            {trades.map((t) => (
-              <em key={t}>{t}</em>
-            ))}
-          </div>
         </div>
       </section>
 
-      <section id="preis" className="lp-section lp-alt">
-        <div className="lp-wrap lp-price">
-          <div className="lp-detail-text">
-            <span className="lp-kicker">Preis</span>
+      {/* ------------------------------------------------------------ Price */}
+      <section id="preis" className="section section-tint">
+        <div className="wrap price">
+          <div className="split-text" data-reveal>
+            <span className="kicker">Preis</span>
             <h2>Ein Fixpreis für die Firma. Monteure gratis.</h2>
-            <p>Bezahlt werden die Zugänge für Leitung, Bauleitung und Büro – nie die Leute auf der Baustelle.</p>
+            <p>Bezahlt werden die Zugänge für Chef, Bauleitung und Büro – nie die Leute auf der Baustelle. Keine Einrichtungsgebühr, keine versteckten Module.</p>
           </div>
-          <div className="lp-price-card">
-            <strong>Firmenlizenz</strong>
-            <span>Fixpreis pro Monat · Preis auf Anfrage</span>
-            <ul>
+          <div className="price-card" data-reveal>
+            <span className="price-badge">Alles inklusive</span>
+            <h3>Firmenlizenz</h3>
+            <p className="price-sub">Fixpreis pro Monat · Preis auf Anfrage</p>
+            <ul className="checks">
               <li>
-                <Check size={15} /> Alle acht Module
+                <Check size={18} /> Alle acht Bereiche
               </li>
               <li>
-                <Check size={15} /> Monteure, Lehrlinge und Externe unbegrenzt
+                <Check size={18} /> Monteure, Lehrlinge und Externe unbegrenzt
               </li>
               <li>
-                <Check size={15} /> PC, Tablet und Handy im Browser
+                <Check size={18} /> PC, Tablet und Handy
+              </li>
+              <li>
+                <Check size={18} /> Berichte als PDF mit Unterschrift
               </li>
             </ul>
-            <Link href="/demo" className="lp-btn lp-btn-primary lp-btn-lg">
+            <Link href="/demo" className="btn btn-primary btn-lg btn-block">
               Kostenlos ausprobieren <ArrowRight size={18} />
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="lp-final">
-        <div className="lp-wrap lp-final-in">
-          <div>
-            <h2>Selbst ausprobieren.</h2>
-            <p>Der Beispielbetrieb hat vier Baustellen mit Checklisten, Mängeln, Einsätzen und Material. Nichts installieren, nichts anmelden.</p>
+      {/* ------------------------------------------------------------ FAQ */}
+      <section className="section">
+        <div className="wrap faq-wrap">
+          <div className="head" data-reveal>
+            <span className="kicker">Fragen</span>
+            <h2>Kurz beantwortet.</h2>
           </div>
-          <div className="lp-cta">
-            <Link href="/demo" className="lp-btn lp-btn-white lp-btn-lg">
-              Demo öffnen <ArrowRight size={18} />
+          <div className="faq" data-reveal>
+            {faq.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ Final */}
+      <section className="final">
+        <div className="hero-bg" aria-hidden="true">
+          <span className="orb orb-a" />
+          <span className="orb orb-b" />
+        </div>
+        <div className="wrap final-in" data-reveal>
+          <LogoAnim size={120} word={false} loop className="final-logo" />
+          <h2>Probier’s aus. In zwei Minuten weißt du, ob’s passt.</h2>
+          <p>Beispielbetrieb mit vier Baustellen. Nichts installieren, nichts anmelden.</p>
+          <div className="cta">
+            <Link href="/demo" className="btn btn-white btn-lg">
+              Demo starten <ArrowRight size={18} />
             </Link>
-            <Link href="/demo?start=leer" className="lp-btn lp-btn-glass lp-btn-lg">
+            <Link href="/demo?start=leer" className="btn btn-glass btn-lg">
               Leer starten
             </Link>
           </div>
         </div>
       </section>
 
-      <footer className="lp-footer">
-        <div className="lp-wrap lp-footer-in">
-          <span className="lp-logo small">
-            <Image src="/brand/vysner-icon.png" alt="" width={20} height={20} />
-            <strong>VYSNER</strong>
+      <footer className="footer">
+        <div className="wrap footer-in">
+          <span className="nav-logo">
+            <img src="/brand/vysner-mark.webp" alt="" width={32} height={18} />
+            <img src="/brand/vysner-word-white.webp" alt="VYSNER" width={80} height={9} className="nav-word" />
           </span>
-          <span>Baustellen-App für Handwerk und Mittelstand</span>
-          <span className="lp-spacer" />
+          <span className="muted">Die einfache Baustellen-App für Handwerk und Bau</span>
+          <span className="grow" />
           <Link href="/demo">Demo</Link>
           <Link href="/uebersicht">Anmelden</Link>
-          <span>© {new Date().getFullYear()} VYSNER</span>
+          <span className="muted">© {new Date().getFullYear()} VYSNER</span>
         </div>
       </footer>
     </div>

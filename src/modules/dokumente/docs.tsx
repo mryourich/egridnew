@@ -85,7 +85,8 @@ export function Documents() {
   }, [all, folder, t, sort, data]);
 
   const sites = [...data.sites].filter((s) => !siteId || s.id === siteId).sort((a, b) => Number(a.status === "archiviert") - Number(b.status === "archiviert") || a.name.localeCompare(b.name, "de"));
-  const customers = [...data.customers].sort((a, b) => a.name.localeCompare(b.name, "de"));
+  // customers only where documents were filed for them earlier (the service part is gone)
+  const customers = data.customers.filter((c) => data.docs.some((d) => d.customerId === c.id) || data.reports.some((r) => r.customerId === c.id && r.status === "freigegeben" && r.pdf)).sort((a, b) => a.name.localeCompare(b.name, "de"));
   const count = (key: string) => {
     const p = placeOf(data, key);
     return p ? docsOf(data, p).length + reportsOf(data, p).length : 0;
@@ -172,7 +173,7 @@ export function Documents() {
     <div className="page">
       <PageHead
         title="Dokumente"
-        sub="Firma, Baustellen und Kunden · freigegebene Berichte landen automatisch im Ordner „Berichte“"
+        sub="Für die Firma und jede Baustelle · freigegebene Berichte landen automatisch im Ordner „Berichte“"
         actions={
           <>
             <Button variant="secondary" leftIcon={<FileArchive size={15} />} onClick={() => void zip()}>
